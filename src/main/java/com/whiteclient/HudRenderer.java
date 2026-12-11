@@ -17,8 +17,7 @@ public class HudRenderer {
 
     public static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.level == null || client.options.hideGui()) return;
-
+        if (client.player == null || client.level == null) return;
         Font font = client.font;
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
