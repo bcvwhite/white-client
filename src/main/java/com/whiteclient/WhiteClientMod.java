@@ -8,8 +8,12 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -29,17 +33,34 @@ public class WhiteClientMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.consumeClick()) {
-                if (client.screen == null) {
-                    client.setScreen(new WhiteGuiScreen());
-                }
+                openMenu(client);
             }
         });
 
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath("whiteclient", "hud"),
-                (graphics, delta) -> HudRenderer.render(graphics)
+                HudRenderer::render
         );
+    }
+
+    private static void openMenu(Minecraft client) {
+        try {
+            for (Field f : Minecraft.class.getDeclaredFields()) {
+                if (f.getType() == Screen.class) {
+                    f.setAccessible(true);
+                    if (f.get(client) != null) return;
+                    break;
+                }
+            }
+            for (Method m : Minecraft.class.getMethods()) {
+                if (m.getParameterCount() == 1 && m.getParameterTypes()[0] == Screen.class) {
+                    m.invoke(client, new WhiteGuiScreen());
+                    return;
+                }
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     public static void registerLeftClick() {
