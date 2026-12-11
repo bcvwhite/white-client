@@ -1,6 +1,6 @@
 package com.whiteclient;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -67,10 +67,10 @@ public class WhiteGuiScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.fill(0, 0, this.width, this.height, 0x70000000);
-        super.render(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, "White Client (bcvwhite)", this.width / 2, this.height / 2 - 115, 0xFFFFFFFF);
+        super.extractRenderState(graphics);
+        graphics.centeredText(this.font, "White Client (bcvwhite)", this.width / 2, this.height / 2 - 115, 0xFFFFFFFF);
     }
 
     @Override
