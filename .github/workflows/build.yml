@@ -21,3 +21,4 @@ jobs:
         with:
           name: whiteclient-26.4
           path: build/libs/*.jar
+          
