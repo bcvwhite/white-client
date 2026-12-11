@@ -2,7 +2,7 @@ package com.whiteclient;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -15,13 +15,13 @@ import net.minecraft.world.phys.EntityHitResult;
 
 public class HudRenderer {
 
-    public static void render(GuiGraphics graphics) {
+    public static void render(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null || client.options.hideGui) return;
 
         Font font = client.font;
-        int width = client.getWindow().getGuiScaledWidth();
-        int height = client.getWindow().getGuiScaledHeight();
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
 
         // 1. CPS и Пинг (верхний левый угол)
         int topY = 6;
@@ -49,8 +49,8 @@ public class HudRenderer {
                 if (!stack.isEmpty() && stack.isDamageableItem()) {
                     int remaining = stack.getMaxDamage() - stack.getDamageValue();
                     int color = remaining < stack.getMaxDamage() * 0.25 ? 0xFFFF5555 : 0xFFFFFFFF;
-                    graphics.renderItem(stack, armorX, armorY);
-                    graphics.drawString(font, String.valueOf(remaining), armorX + 18, armorY + 4, color, true);
+                    graphics.item(stack, armorX, armorY);
+                    graphics.text(font, String.valueOf(remaining), armorX + 18, armorY + 4, color, true);
                     armorY += 16;
                 }
             }
@@ -65,8 +65,8 @@ public class HudRenderer {
                 int count = countItem(client.player, item);
                 if (count > 0) {
                     ItemStack display = new ItemStack(item);
-                    graphics.renderItem(display, itemX, itemY);
-                    graphics.drawString(font, String.valueOf(count), itemX - font.width(String.valueOf(count)) - 2, itemY + 4, 0xFFFFFFFF, true);
+                    graphics.item(display, itemX, itemY);
+                    graphics.text(font, String.valueOf(count), itemX - font.width(String.valueOf(count)) - 2, itemY + 4, 0xFFFFFFFF, true);
                     itemY += 16;
                 }
             }
@@ -94,7 +94,7 @@ public class HudRenderer {
             int boxY = height / 2 + 12;
 
             graphics.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0x90000000);
-            graphics.drawString(font, target.getName().getString(), boxX + 5, boxY + 4, 0xFFFFFFFF, true);
+            graphics.text(font, target.getName().getString(), boxX + 5, boxY + 4, 0xFFFFFFFF, true);
 
             float hp = Math.max(0, target.getHealth());
             float maxHp = Math.max(1, target.getMaxHealth());
@@ -102,14 +102,14 @@ public class HudRenderer {
 
             graphics.fill(boxX + 5, boxY + 16, boxX + boxW - 5, boxY + 22, 0xFF333333);
             graphics.fill(boxX + 5, boxY + 16, boxX + 5 + (int) ((boxW - 10) * ratio), boxY + 22, 0xFFFF4444);
-            graphics.drawString(font, String.format("%.1f HP", hp), boxX + 5, boxY + 24, 0xFFDDDDDD, true);
+            graphics.text(font, String.format("%.1f HP", hp), boxX + 5, boxY + 24, 0xFFDDDDDD, true);
         }
     }
 
-    private static void drawBadge(GuiGraphics graphics, Font font, String text, int x, int y) {
+    private static void drawBadge(GuiGraphicsExtractor graphics, Font font, String text, int x, int y) {
         int w = font.width(text);
         graphics.fill(x - 2, y - 2, x + w + 4, y + 10, 0x80000000);
-        graphics.drawString(font, text, x + 1, y, 0xFFFFFFFF, true);
+        graphics.text(font, text, x + 1, y, 0xFFFFFFFF, true);
     }
 
     private static int countItem(Player player, Item item) {
