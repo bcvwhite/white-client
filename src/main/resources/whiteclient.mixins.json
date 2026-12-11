@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.whiteclient.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"LowFireMixin",
+		"NoHurtCamMixin",
+		"HitboxRenderMixin",
+		"MouseClickMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
